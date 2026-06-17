@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelEase — Flights, Trains & Car Rentals</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand: #1a56db;
+    --brand-dark: #1343b0;
+    --brand-light: #e8f0fe;
+    --surface: #f7f8fc;
+    --white: #ffffff;
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #9ca3af;
+    --border: #e5e7eb;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--surface); color: var(--text-primary); min-height: 100vh; }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: var(--brand); text-decoration: none; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-link {
+    padding: 6px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    text-decoration: none; cursor: pointer; border: none; background: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-link:hover { background: var(--surface); color: var(--text-primary); }
+  .nav-link.active { background: var(--brand-light); color: var(--brand); }
+
+  /* ── PAGE ROUTING ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── HOME HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #1a56db 0%, #2563eb 50%, #3b82f6 100%);
+    padding: 64px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 12px; font-weight: 500;
+    padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 20px; letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700; color: #fff;
+    line-height: 1.15; margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 16px; color: rgba(255,255,255,0.8);
+    max-width: 480px; margin: 0 auto 40px; line-height: 1.6;
+  }
+
+  /* ── SERVICE CARDS (homepage) ── */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 960px;
+    margin: -40px auto 0;
+    padding: 0 24px;
+    position: relative; z-index: 1;
+  }
+  .service-card {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: 28px 24px;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1.5px solid transparent;
+    text-align: center;
+  }
+  .service-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.12); }
+  .service-card:active { transform: translateY(-1px); }
+  .service-icon {
+    width: 60px; height: 60px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 16px;
+  }
+  .icon-flight { background: #eff6ff; }
+  .icon-train { background: #f0fdf4; }
+  .icon-car { background: #fff7ed; }
+  .service-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .service-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px; }
+  .service-btn {
+    display: inline-block; padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .service-btn:hover { opacity: 0.88; }
+  .btn-flight { background: #1a56db; color: #fff; }
+  .btn-train  { background: #16a34a; color: #fff; }
+  .btn-car    { background: #ea580c; color: #fff; }
+
+  /* ── HOW IT WORKS ── */
+  .section { padding: 60px 24px; max-width: 960px; margin: 0 auto; }
+  .section-title { font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .section-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 36px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; }
+  .step { text-align: center; }
+  .step-num {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--brand-light); color: var(--brand);
+    font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+  }
+  .step h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .step p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ── BOOKING PAGES ── */
+  .booking-header {
+    padding: 32px 24px 24px;
+    max-width: 640px; margin: 0 auto;
+  }
+  .booking-header h2 { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .booking-header p { font-size: 14px; color: var(--text-secondary); }
+
+  .booking-form-wrap {
+    max-width: 640px; margin: 0 auto 40px;
+    padding: 0 24px;
+  }
+  .form-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+  }
+  .form-section-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--text-muted);
+    margin-bottom: 14px; margin-top: 20px;
+  }
+  .form-section-label:first-child { margin-top: 0; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .form-group input, .form-group select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(26,86,219,0.1);
+  }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .submit-btn {
+    width: 100%; padding: 13px;
+    background: var(--brand); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer; margin-top: 20px;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .submit-btn:hover { background: var(--brand-dark); }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn.green { background: #16a34a; }
+  .submit-btn.green:hover { background: #15803d; }
+  .submit-btn.orange { background: #ea580c; }
+  .submit-btn.orange:hover { background: #c2410c; }
+  .form-note {
+    text-align: center; font-size: 12px;
+    color: var(--text-muted); margin-top: 10px;
+  }
+
+  /* ── CONFIRMATION PAGE ── */
+  .confirm-wrap {
+    max-width: 480px; margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+  .confirm-success {
+    text-align: center; padding: 32px 0 28px;
+  }
+  .check-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #dcfce7; margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+  }
+  .confirm-success h2 { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .confirm-success p { font-size: 14px; color: var(--text-secondary); }
+  .detail-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); padding: 20px;
+    margin-bottom: 16px;
+  }
+  .detail-card h4 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 14px; }
+  .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .label { color: var(--text-secondary); }
+  .detail-row .val { font-weight: 500; }
+  .contact-section h4 { font-size: 13px; color: var(--text-secondary); text-align: center; margin-bottom: 12px; }
+  .action-btns { display: flex; flex-direction: column; gap: 10px; }
+  .action-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .action-btn:hover { opacity: 0.88; }
+  .btn-call { background: #f0fdf4; color: #16a34a; border: 1.5px solid #86efac; }
+  .btn-wa   { background: #25D366; color: #fff; }
+
+  /* ── CAR RENTAL PAGE ── */
+  .cars-wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 60px; }
+  .cars-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+    padding-top: 32px;
+  }
+  .cars-header h2 { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; }
+  .cars-header p { font-size: 13px; color: var(--text-secondary); }
+  .driver-toggle {
+    display: flex; gap: 0;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    overflow: hidden; flex-shrink: 0;
+  }
+  .driver-tab {
+    padding: 8px 18px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; background: var(--white);
+    color: var(--text-secondary);
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s, color 0.15s;
+  }
+  .driver-tab.active { background: var(--brand); color: #fff; }
+  .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .car-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .car-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .car-img {
+    background: var(--surface); height: 140px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px; border-bottom: 1px solid var(--border);
+  }
+  .car-body { padding: 16px; }
+  .car-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .car-name { font-size: 15px; font-weight: 600; }
+  .car-type { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .car-price-block { text-align: right; }
+  .car-price { font-size: 20px; font-weight: 700; color: var(--brand); }
+  .car-price-label { font-size: 11px; color: var(--text-muted); }
+  .car-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .car-tag {
+    font-size: 11px; color: var(--text-secondary);
+    background: var(--surface); padding: 3px 9px;
+    border-radius: 20px; border: 1px solid var(--border);
+  }
+  .car-enquire {
+    width: 100%; padding: 10px; border-radius: var(--radius-sm);
+    background: var(--brand); color: #fff;
+    border: none; font-size: 13px; font-weight: 600;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .car-enquire:hover { background: var(--brand-dark); }
+  .avail-badge {
+    display: inline-block; padding: 2px 8px;
+    border-radius: 20px; font-size: 11px; font-weight: 500;
+    background: #dcfce7; color: #16a34a; margin-left: 6px;
+  }
+
+  /* ── WHATSAPP FLOAT ── */
+  .wa-float {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #25D366; color: #fff; border: none;
+    font-size: 26px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(37,211,102,0.4);
+    cursor: pointer; z-index: 200;
+    transition: transform 0.15s;
+  }
+  .wa-float:hover { transform: scale(1.08); }
+
+  @media (max-width: 520px) {
+    .form-row, .form-row.three { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .nav-links .nav-link span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')" style="cursor:pointer">✈ TravelEase</a>
+  <div class="nav-links">
+    <button class="nav-link active" id="nav-home" onclick="showPage('home')">🏠 <span>Home</span></button>
+    <button class="nav-link" id="nav-flight" onclick="showPage('flight')">✈ <span>Flights</span></button>
+    <button class="nav-link" id="nav-train" onclick="showPage('train')">🚆 <span>Trains</span></button>
+    <button class="nav-link" id="nav-car" onclick="showPage('car')">🚗 <span>Car Rental</span></button>
+  </div>
+</nav>
+
+<!-- ══════════ HOME PAGE ══════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-eyebrow">Your trusted travel partner</div>
+    <h1>Travel smarter,<br>anywhere in India</h1>
+    <p>Tell us where you want to go — our expert agents find the best flights and trains. Browse and rent cars instantly.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card" onclick="showPage('flight')">
+      <div class="service-icon icon-flight">✈️</div>
+      <h3>Book a flight</h3>
+      <p>Share your travel details and our agent will find the best flight deals and book on your behalf.</p>
+      <button class="service-btn btn-flight">Search flights</button>
+    </div>
+    <div class="service-card" onclick="showPage('train')">
+      <div class="service-icon icon-train">🚆</div>
+      <h3>Book a train</h3>
+      <p>Looking for train tickets? Send us your route and travel date — we'll handle everything for you.</p>
+      <button class="service-btn btn-train">Search trains</button>
+    </div>
+    <div class="service-card" onclick="showPage('car')">
+      <div class="service-icon icon-car">🚗</div>
+      <h3>Rent a car</h3>
+      <p>Browse our fleet, choose with or without a driver, and enquire directly. Transparent pricing, no surprises.</p>
+      <button class="service-btn btn-car">View cars</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">How it works</div>
+    <div class="section-sub">Simple, fast, and handled by real people</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Fill your details</h4>
+        <p>Tell us your travel route, date, and contact number in under a minute.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>We get your enquiry</h4>
+        <p>Your request arrives instantly on our WhatsApp — our agents act fast.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Agent contacts you</h4>
+        <p>Our expert calls or messages you with the best available options.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Travel with ease</h4>
+        <p>We confirm your booking and you're ready to go — stress-free.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FLIGHT PAGE ══════════ -->
+<div class="page" id="page-flight">
+  <div class="booking-header">
+    <h2>✈ Book a flight</h2>
+    <p>Fill in your travel details and our agent will call you with the best options.</p>
+  </div>
+  <div class="booking-form-wrap">
+    <div class="form-card">
+      <div class="form-section-label">Travel details</div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>From (city / airport)</label>
+          <input type="text" id="f-from" placeholder="e.g. Mumbai (BOM)">
+        </div>
+        <div class="form-group">
+          <label>To (city / airport)</label>
+          <input type="text" id="f-to" placeholder="e.g. Delhi (DEL)">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>Departure date</label>
+          <input type="date" id="f-dep">
+        </div>
+        <div class="form-group">
+          <label>Return date (optional)</label>
+          <input type="date" id="f-ret">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Passengers</label>
+          <select id="f-pax">
+            <option>1 adult</option>
+            <option>2 adults</option>
+            <option>3 adults</option>
+            <option>4 adults</option>
+            <option>2 adults + 1 child</option>
+            <option>2 adults + 2 children</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Class</label>
+          <select id="f-class">
+            <option>Economy</option>
+            <option>Premium Economy</option>
+            <option>Business</option>
+            <option>First Class</option>
+          </select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-section-label">Your contact details</div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>Full name</label>
+          <input type="text" id="f-name" placeholder="Rahul Sharma">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp number</label>
+          <input type="tel" id="f-phone" placeholder="+91 98765 43210">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Any special request (optional)</label>
+        <input type="text" id="f-note" placeholder="e.g. window seat, extra baggage, etc.">
+      </div>
+      <button class="submit-btn" onclick="submitFlight()">Send flight enquiry →</button>
+      <p class="form-note">🔒 Our agent will contact you within 30 minutes</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TRAIN PAGE ══════════ -->
+<div class="page" id="page-train">
+  <div class="booking-header">
+    <h2>🚆 Book a train ticket</h2>
+    <p>Share your journey details and we'll find and book the best train for you.</p>
+  </div>
+  <div class="booking-form-wrap">
+    <div class="form-card">
+      <div class="form-section-label">Journey details</div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>From (station / city)</label>
+          <input type="text" id="t-from" placeholder="e.g. Mumbai CSMT">
+        </div>
+        <div class="form-group">
+          <label>To (station / city)</label>
+          <input type="text" id="t-to" placeholder="e.g. Pune Junction">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>Travel date</label>
+          <input type="date" id="t-date">
+        </div>
+        <div class="form-group">
+          <label>No. of passengers</label>
+          <select id="t-pax">
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6+</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Class preference</label>
+          <select id="t-class">
+            <option>Sleeper (SL)</option>
+            <option>3rd AC (3A)</option>
+            <option>2nd AC (2A)</option>
+            <option>1st AC (1A)</option>
+            <option>AC Chair Car (CC)</option>
+            <option>General (2S)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Journey type</label>
+          <select id="t-type">
+            <option>One way</option>
+            <option>Round trip</option>
+          </select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-section-label">Your contact details</div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>Full name</label>
+          <input type="text" id="t-name" placeholder="Priya Mehta">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp number</label>
+          <input type="tel" id="t-phone" placeholder="+91 98765 43210">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Any preference (optional)</label>
+        <input type="text" id="t-note" placeholder="e.g. lower berth, specific train name, etc.">
+      </div>
+      <button class="submit-btn green" onclick="submitTrain()">Send train enquiry →</button>
+      <p class="form-note">🔒 Our agent will contact you within 30 minutes</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CAR RENTAL PAGE ══════════ -->
+<div class="page" id="page-car">
+  <div class="cars-wrap">
+    <div class="cars-header">
+      <div>
+        <h2>🚗 Rent a car</h2>
+        <p>Browse our fleet and enquire directly. Prices shown per day.</p>
+      </div>
+      <div class="driver-toggle">
+        <button class="driver-tab active" id="tab-no" onclick="setDriver(false)">Without driver</button>
+        <button class="driver-tab" id="tab-yes" onclick="setDriver(true)">With driver</button>
+      </div>
+    </div>
+    <div class="cars-grid" id="cars-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════ CONFIRMATION PAGE ══════════ -->
+<div class="page" id="page-confirm">
+  <div class="confirm-wrap">
+    <div class="confirm-success">
+      <div class="check-circle">✅</div>
+      <h2>Enquiry sent!</h2>
+      <p>Our agent has received your request and will reach out soon.</p>
+    </div>
+    <div class="detail-card">
+      <h4>Your submitted details</h4>
+      <div id="confirm-details"></div>
+    </div>
+    <div class="contact-section">
+      <h4>Can't wait? Reach us directly:</h4>
+      <div class="action-btns">
+        <button class="action-btn btn-call" onclick="callAgency()">📞 Call the agency</button>
+        <button class="action-btn btn-wa" onclick="waAgency()">💬 Message on WhatsApp</button>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:14px;">Available 9 AM – 9 PM, Mon–Sat</p>
+  </div>
+</div>
+
+<!-- WhatsApp Float Button -->
+<button class="wa-float" onclick="waAgency()" title="Chat on WhatsApp">💬</button>
+
+<script>
+  // ── CONFIG ── change these to the real agency numbers
+  const AGENCY_PHONE  = '919876543210';  // WhatsApp number (no + or spaces)
+  const AGENCY_CALL   = '+919876543210'; // call number
+
+  // ── CAR DATA ──
+  const cars = [
+    { name:'Maruti Swift Dzire', type:'Sedan · AC · 4 seats', emoji:'🚗', tags:['AC','4 seats','2 bags'], priceNo:1200, priceYes:1800, avail:true },
+    { name:'Hyundai Creta',      type:'SUV · AC · 5 seats',   emoji:'🚙', tags:['AC','5 seats','3 bags','4WD'], priceNo:2000, priceYes:2800, avail:true },
+    { name:'Toyota Innova Crysta',type:'SUV · AC · 7 seats',  emoji:'🚐', tags:['AC','7 seats','4 bags'], priceNo:2500, priceYes:3400, avail:true },
+    { name:'Maruti Ertiga',      type:'MPV · AC · 6 seats',   emoji:'🚌', tags:['AC','6 seats','3 bags'], priceNo:1800, priceYes:2500, avail:true },
+    { name:'Tata Nexon EV',      type:'Electric SUV · 5 seats', emoji:'⚡', tags:['Electric','5 seats','2 bags','AC'], priceNo:2200, priceYes:3000, avail:false },
+    { name:'Mercedes E-Class',   type:'Luxury Sedan · AC · 4 seats', emoji:'🏎', tags:['Luxury','AC','4 seats'], priceNo:6000, priceYes:8500, avail:true },
+  ];
+
+  let withDriver = false;
+
+  function renderCars() {
+    const grid = document.getElementById('cars-grid');
+    grid.innerHTML = cars.map((c,i) => `
+      <div class="car-card">
+        <div class="car-img">${c.emoji}</div>
+        <div class="car-body">
+          <div class="car-top">
+            <div>
+              <div class="car-name">${c.name}${c.avail ? '<span class="avail-badge">Available</span>' : '<span class="avail-badge" style="background:#fee2e2;color:#dc2626;">Booked</span>'}</div>
+              <div class="car-type">${c.type}</div>
+            </div>
+            <div class="car-price-block">
+              <div class="car-price">₹${(withDriver ? c.priceYes : c.priceNo).toLocaleString('en-IN')}</div>
+              <div class="car-price-label">${withDriver ? 'with driver' : 'self-drive'} / day</div>
+            </div>
+          </div>
+          <div class="car-tags">${c.tags.map(t=>`<span class="car-tag">${t}</span>`).join('')}</div>
+          <button class="car-enquire" onclick="enquireCar(${i})"${!c.avail?' disabled style="opacity:0.45;cursor:not-allowed;"':''}>Enquire now →</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setDriver(val) {
+    withDriver = val;
+    document.getElementById('tab-yes').classList.toggle('active', val);
+    document.getElementById('tab-no').classList.toggle('active', !val);
+    renderCars();
+  }
+
+  function enquireCar(i) {
+    const c = cars[i];
+    const price = withDriver ? c.priceYes : c.priceNo;
+    const driverText = withDriver ? 'with driver' : 'self-drive';
+    const msg = `Hi! I'd like to enquire about renting the *${c.name}* (${driverText}) at ₹${price.toLocaleString('en-IN')}/day. Please share availability and details.`;
+    window.open(`https://wa.me/${AGENCY_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+    showConfirm([
+      { label:'Car', val:c.name },
+      { label:'Type', val:c.type },
+      { label:'Option', val:withDriver ? 'With driver' : 'Self-drive (no driver)' },
+      { label:'Price', val:`₹${price.toLocaleString('en-IN')} / day` },
+    ], 'car');
+  }
+
+  function submitFlight() {
+    const from  = document.getElementById('f-from').value  || '—';
+    const to    = document.getElementById('f-to').value    || '—';
+    const dep   = document.getElementById('f-dep').value   || '—';
+    const ret   = document.getElementById('f-ret').value;
+    const pax   = document.getElementById('f-pax').value;
+    const cls   = document.getElementById('f-class').value;
+    const name  = document.getElementById('f-name').value  || '—';
+    const phone = document.getElementById('f-phone').value || '—';
+    const note  = document.getElementById('f-note').value;
+
+    const msg = `✈ *New Flight Enquiry*\nName: ${name}\nPhone: ${phone}\nRoute: ${from} → ${to}\nDeparture: ${dep}${ret ? '\nReturn: '+ret : ''}\nPassengers: ${pax}\nClass: ${cls}${note ? '\nNote: '+note : ''}`;
+    window.open(`https://wa.me/${AGENCY_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+
+    showConfirm([
+      { label:'Name',       val: name },
+      { label:'WhatsApp',   val: phone },
+      { label:'From',       val: from },
+      { label:'To',         val: to },
+      { label:'Departure',  val: dep },
+      { label:'Passengers', val: pax },
+      { label:'Class',      val: cls },
+      ...(note ? [{ label:'Note', val: note }] : []),
+    ], 'flight');
+  }
+
+  function submitTrain() {
+    const from  = document.getElementById('t-from').value  || '—';
+    const to    = document.getElementById('t-to').value    || '—';
+    const date  = document.getElementById('t-date').value  || '—';
+    const pax   = document.getElementById('t-pax').value;
+    const cls   = document.getElementById('t-class').value;
+    const type  = document.getElementById('t-type').value;
+    const name  = document.getElementById('t-name').value  || '—';
+    const phone = document.getElementById('t-phone').value || '—';
+    const note  = document.getElementById('t-note').value;
+
+    const msg = `🚆 *New Train Enquiry*\nName: ${name}\nPhone: ${phone}\nRoute: ${from} → ${to}\nDate: ${date}\nPassengers: ${pax}\nClass: ${cls}\nType: ${type}${note ? '\nNote: '+note : ''}`;
+    window.open(`https://wa.me/${AGENCY_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+
+    showConfirm([
+      { label:'Name',       val: name },
+      { label:'WhatsApp',   val: phone },
+      { label:'From',       val: from },
+      { label:'To',         val: to },
+      { label:'Date',       val: date },
+      { label:'Passengers', val: pax },
+      { label:'Class',      val: cls },
+      { label:'Journey',    val: type },
+      ...(note ? [{ label:'Note', val: note }] : []),
+    ], 'train');
+  }
+
+  function showConfirm(details, type) {
+    const html = details.map(d =>
+      `<div class="detail-row"><span class="label">${d.label}</span><span class="val">${d.val}</span></div>`
+    ).join('');
+    document.getElementById('confirm-details').innerHTML = html;
+    showPage('confirm');
+  }
+
+  function callAgency()  { window.location.href = `tel:${AGENCY_CALL}`; }
+  function waAgency()    { window.open(`https://wa.me/${AGENCY_PHONE}?text=${encodeURIComponent('Hi! I need help with a travel booking.')}`, '_blank'); }
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    const navEl = document.getElementById('nav-' + name);
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // init
+  renderCars();
+</script>
+</body>
+</html>
